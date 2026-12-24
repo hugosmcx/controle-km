@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">Controle de KM</string>
+    <string name="widget_description">Veja o KM, consumo e manutenção do veículo e registre novos lançamentos.</string>
+    <string name="widget_empty_title">Sua garagem está vazia</string>
+    <string name="widget_empty_subtitle">Toque para cadastrar um veículo</string>
+    <string name="widget_empty_add_vehicle">Toque para adicionar veículo</string>
+    <string name="widget_fuel_unknown">Combustível: abasteça com tanque cheio</string>
+    <string name="widget_oil_unknown">Troca de óleo não registrada</string>
+    <string name="widget_oil_overdue">Óleo vencido há %1$s km</string>
+    <string name="widget_oil_soon">Troca de óleo em %1$s km</string>
+    <string name="widget_oil_next">Próxima troca: %1$s km</string>
+    <string name="widget_previous">Veículo anterior</string>
+    <string name="widget_next">Próximo veículo</string>
+    <string name="widget_add_record">Lançar KM</string>
 </resources>

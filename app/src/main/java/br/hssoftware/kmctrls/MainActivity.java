@@ -1,6 +1,7 @@
 package br.hssoftware.kmctrls;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.database.sqlite.SQLiteConstraintException;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -29,6 +30,11 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+    static final String EXTRA_WIDGET_VEHICLE_ID = "widget_vehicle_id";
+    static final String EXTRA_WIDGET_ADD_RECORD = "widget_add_record";
+    static final String ACTION_WIDGET_OPEN = "br.hssoftware.kmctrls.widget.OPEN";
+    static final String ACTION_WIDGET_ADD_RECORD = "br.hssoftware.kmctrls.widget.ADD_RECORD";
+
     private static final int COLOR_BACKGROUND = Color.rgb(242, 246, 248);
     private static final int COLOR_PRIMARY = Color.rgb(0, 125, 115);
     private static final int COLOR_TEXT = Color.rgb(18, 42, 58);
@@ -53,6 +59,33 @@ public class MainActivity extends AppCompatActivity {
         };
         getOnBackPressedDispatcher().addCallback(this, detailsBackCallback);
         showVehicleList();
+        handleWidgetIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleWidgetIntent(intent);
+    }
+
+    private void handleWidgetIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (!ACTION_WIDGET_OPEN.equals(action) && !ACTION_WIDGET_ADD_RECORD.equals(action)) return;
+
+        long vehicleId = intent.getLongExtra(EXTRA_WIDGET_VEHICLE_ID, -1);
+        KmDatabase.Vehicle vehicle = vehicleId > 0 ? database.getVehicle(vehicleId) : null;
+        if (vehicle == null) {
+            showVehicleList();
+            if (database.getVehicles().isEmpty()) showVehicleForm();
+            return;
+        }
+        showVehicleDetails(vehicleId);
+        if (ACTION_WIDGET_ADD_RECORD.equals(action)
+                || intent.getBooleanExtra(EXTRA_WIDGET_ADD_RECORD, false)) {
+            showRecordForm(vehicleId, null);
+        }
     }
 
     @Override
@@ -429,6 +462,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             dialog.dismiss();
+            VehicleWidgetProvider.refreshAll(getApplicationContext());
             showVehicleList();
         }));
         dialog.show();
@@ -450,6 +484,7 @@ public class MainActivity extends AppCompatActivity {
             }
             database.updateTankCapacity(vehicleId, liters);
             dialog.dismiss();
+            VehicleWidgetProvider.refreshAll(getApplicationContext());
             showVehicleDetails(vehicleId);
         }));
         dialog.show();
@@ -530,6 +565,7 @@ public class MainActivity extends AppCompatActivity {
                         oilChanged.isChecked(), oilChanged.isChecked() ? interval : 0);
             }
             dialog.dismiss();
+            VehicleWidgetProvider.refreshAll(getApplicationContext());
             showVehicleDetails(vehicleId);
         }));
         dialog.show();
