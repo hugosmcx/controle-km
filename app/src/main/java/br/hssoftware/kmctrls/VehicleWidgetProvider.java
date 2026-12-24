@@ -9,6 +9,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
 import java.text.NumberFormat;
@@ -27,6 +29,13 @@ public final class VehicleWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int appWidgetId : appWidgetIds) updateWidget(context, manager, appWidgetId);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId,
+                                          Bundle newOptions) {
+        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions);
+        updateWidget(context, manager, appWidgetId);
     }
 
     @Override
@@ -73,6 +82,9 @@ public final class VehicleWidgetProvider extends AppWidgetProvider {
 
     private static void updateWidget(Context context, AppWidgetManager manager, int appWidgetId) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_vehicle);
+        if (isCompactWidget(manager.getAppWidgetOptions(appWidgetId))) {
+            applyCompactLayout(context, views);
+        }
         KmDatabase database = new KmDatabase(context);
         try {
             List<KmDatabase.Vehicle> vehicles = database.getVehicles();
@@ -126,6 +138,28 @@ public final class VehicleWidgetProvider extends AppWidgetProvider {
             database.close();
         }
         manager.updateAppWidget(appWidgetId, views);
+    }
+
+    private static boolean isCompactWidget(Bundle options) {
+        int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+        if (height <= 0) height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+        return height > 0 && height < 140;
+    }
+
+    private static void applyCompactLayout(Context context, RemoteViews views) {
+        views.setViewVisibility(R.id.widget_oil, android.view.View.GONE);
+        views.setViewVisibility(R.id.widget_position, android.view.View.GONE);
+        views.setViewPadding(R.id.widget_root, dp(context, 6), dp(context, 5), dp(context, 6), dp(context, 5));
+        views.setViewPadding(R.id.widget_content, dp(context, 3), 0, dp(context, 4), 0);
+        views.setTextViewTextSize(R.id.widget_plate, TypedValue.COMPLEX_UNIT_SP, 20);
+        views.setTextViewTextSize(R.id.widget_fuel_type, TypedValue.COMPLEX_UNIT_SP, 11);
+        views.setTextViewTextSize(R.id.widget_average, TypedValue.COMPLEX_UNIT_SP, 13);
+        views.setTextViewTextSize(R.id.widget_odometer, TypedValue.COMPLEX_UNIT_SP, 13);
+        views.setTextViewTextSize(R.id.widget_fuel, TypedValue.COMPLEX_UNIT_SP, 10);
+    }
+
+    private static int dp(Context context, int value) {
+        return (int) (value * context.getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private static String oilStatus(Context context, KmDatabase.Vehicle vehicle) {
