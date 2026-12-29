@@ -26,6 +26,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.NumberFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -388,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
         item.setFocusable(true);
         item.setOnClickListener(v -> showRecordForm(vehicleId, record));
         item.addView(text(formatKm(record.odometerKm) + " km", 17, COLOR_TEXT, true));
+        String recordedDate = android.text.format.DateFormat.getDateFormat(this).format(new Date(record.createdAt));
+        String recordedTime = android.text.format.DateFormat.getTimeFormat(this).format(new Date(record.createdAt));
+        item.addView(text(recordedDate + " · " + recordedTime, 12, COLOR_MUTED, false));
         StringBuilder details = new StringBuilder();
         if (record.fuelLiters > 0) {
             details.append(String.format(Locale.getDefault(), "Abasteceu %.1f L%s", record.fuelLiters,

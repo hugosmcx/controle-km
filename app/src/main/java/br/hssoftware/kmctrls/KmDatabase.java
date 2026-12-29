@@ -242,7 +242,8 @@ final class KmDatabase extends SQLiteOpenHelper {
                         cursor.getInt(cursor.getColumnIndexOrThrow("full_tank")) == 1,
                         cursor.getInt(cursor.getColumnIndexOrThrow("oil_changed")) == 1,
                         cursor.getLong(cursor.getColumnIndexOrThrow("oil_interval_km")),
-                        cursor.getDouble(cursor.getColumnIndexOrThrow("calculated_consumption"))));
+                        cursor.getDouble(cursor.getColumnIndexOrThrow("calculated_consumption")),
+                        cursor.getLong(cursor.getColumnIndexOrThrow("created_at"))));
             }
         }
         return records;
@@ -297,9 +298,10 @@ final class KmDatabase extends SQLiteOpenHelper {
         final boolean oilChanged;
         final long oilIntervalKm;
         final double calculatedConsumption;
+        final long createdAt;
 
         Record(long id, long odometerKm, double fuelLiters, boolean fullTank, boolean oilChanged,
-               long oilIntervalKm, double calculatedConsumption) {
+               long oilIntervalKm, double calculatedConsumption, long createdAt) {
             this.id = id;
             this.odometerKm = odometerKm;
             this.fuelLiters = fuelLiters;
@@ -307,6 +309,7 @@ final class KmDatabase extends SQLiteOpenHelper {
             this.oilChanged = oilChanged;
             this.oilIntervalKm = oilIntervalKm;
             this.calculatedConsumption = calculatedConsumption;
+            this.createdAt = createdAt;
         }
     }
 
